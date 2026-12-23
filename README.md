@@ -4,7 +4,7 @@ I built AgriAssist-RX to explore two questions. Can a farmer trace an answer abo
 
 The application answers questions from agricultural documents, looks up weather, runs farm calculations and reads crop data. For photos, it shows the three highest-scoring conditions. I trained the classifier on 15 wheat conditions and measured **83.73% accuracy on 1,051 internal test images**. I haven’t yet tested it on an independent collection of farm photos.
 
-[Evaluation report](docs/EVALUATION.md) · [Saved image test results](eval/vision/mobilenetv3_grouped_test_results.json) · [Setup guide](docs/SETUP.md) · [Streamlit code](app.py)
+[Evaluation report](docs/EVALUATION.md) · [Error analysis](#where-the-classifier-made-mistakes) · [Saved image test results](eval/vision/mobilenetv3_grouped_test_results.json) · [Setup guide](docs/SETUP.md) · [Streamlit code](app.py)
 
 **Before installing.** You can inspect the screenshots and saved results here. Running the full application also requires local documents, a compatible model checkpoint and a Gemini API key. See [installation](#installation) for details.
 
@@ -134,7 +134,28 @@ The model was evaluated on an internal grouped test set containing 1,051 images.
 | Macro-F1 | 0.8112 |
 | Classes | 15 |
 
-The model performed best on Fusarium head blight and yellow rust. Tan spot, leaf blight, and black rust were more difficult to classify.
+#### Where the classifier made mistakes
+
+The model missed 28 of the 62 tan spot images. It labelled nine of them as leaf blight. In the other direction, it labelled six leaf blight images as tan spot. Together, those two mistakes account for 15 of the 171 incorrect predictions.
+
+| Actual condition | Correct / tested | Recall | Most frequent wrong label |
+|---|---:|---:|---|
+| Tan spot | 34 / 62 | 54.8% | Leaf blight (9) |
+| Blast | 42 / 58 | 72.4% | Mite (5) |
+| Leaf blight | 41 / 55 | 74.5% | Tan spot (6) |
+| Black rust | 24 / 31 | 77.4% | Mildew (2) |
+
+The [saved confusion matrix](eval/vision/mobilenetv3_grouped_test_results.json) shows which labels the model mixed up. It cannot tell us whether the photos were blurry or how confident the model was. To answer that, I would record image quality and prediction scores for each photo in a new test set.
+
+#### Check the numbers without installing the app
+
+From the repository root, run the [evaluation check](eval/check_wheat_results.py) with Python 3.8 or later.
+
+```bash
+python eval/check_wheat_results.py
+```
+
+It reads the saved counts, checks the class totals, recomputes accuracy and macro-F1, and lists recall for all 15 conditions. It uses only the standard library. This checks the arithmetic of the original evaluation without running inference again.
 
 Duplicate and similar images were considered during dataset preparation. However, some similar images may remain. The model hasn't been tested on an independent collection of farm photographs.
 
