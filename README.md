@@ -1,16 +1,15 @@
 # AgriAssist-RX
 
-### Agricultural AI Assistant | Python · LangGraph · RAG · Computer Vision · Streamlit
+I built AgriAssist-RX to explore two questions. Can a farmer trace an answer about wheat rust back to the document it came from? And how much can a single photograph tell us about a wheat plant?
 
-AgriAssist-RX is a Python project that brings agricultural questions, weather information, farm calculations, crop data analysis, and wheat image classification into one application.
+The application answers questions from agricultural documents, looks up weather, runs farm calculations and reads crop data. For photos, it shows the three highest-scoring conditions. I trained the classifier on 15 wheat conditions and measured **83.73% accuracy on 1,051 internal test images**. I haven’t yet tested it on an independent collection of farm photos.
 
-I built it to explore how AI agents, document retrieval, and computer vision can work together. Rather than using a separate program for each task, the assistant selects a tool based on the user's question.
+[Evaluation report](docs/EVALUATION.md) · [Saved image test results](eval/vision/mobilenetv3_grouped_test_results.json) · [Setup guide](docs/SETUP.md) · [Streamlit code](app.py)
 
-The project runs through a Streamlit web interface or in the terminal. It has six working routes, along with tests for tool selection, answer quality, image classification, and error handling.
-
-**Project status:** Working research prototype.
+**Before installing.** You can inspect the screenshots and saved results here. Running the full application also requires local documents, a compatible model checkpoint and a Gemini API key. See [installation](#installation) for details.
 
 ## Application Demo
+
 
 The Streamlit interface brings the tools into one workspace. Users can ask questions, view document sources, and upload wheat photographs for screening.
 
@@ -186,53 +185,14 @@ These checks were improved after earlier tests showed problems with negative sig
 | Scikit-learn | Model evaluation |
 | Requests | API communication |
 
-## Project Structure
+## Where to find the code
 
-```text
-AgriAssist-RX/
-│
-├── .streamlit/
-│   └── config.toml
-│
-├── data/
-│   └── crop_production.csv
-│
-├── docs/
-│   ├── EVALUATION.md
-│   ├── SETUP.md
-│   └── screenshots/
-│       ├── dashboard.jpg
-│       ├── rag_demo.jpg
-│       ├── vision_demo.jpg
-│       ├── calculator_demo.jpg
-│       └── weather_demo.jpg
-│
-├── eval/
-│   ├── results/
-│   ├── vision/
-│   ├── evaluate_agent_unseen.py
-│   ├── evaluate_rag_unseen.py
-│   └── evaluate_vision_final.py
-│
-├── src/
-│   ├── agent_csv.py
-│   ├── agent_calculator.py
-│   ├── agent_vision.py
-│   ├── rag.py
-│   ├── retriever.py
-│   ├── vision_tool.py
-│   ├── weather_tool.py
-│   ├── csv_tool.py
-│   └── calculator_tool.py
-│
-├── app.py
-├── main.py
-├── requirements.txt
-├── README.md
-└── LICENSE
-```
-
-The `src` folder contains the agent and tool code. The `eval` folder contains testing scripts and saved results. The `docs` folder contains the setup guide, evaluation report, and screenshots. The Streamlit interface is in `app.py`.
+| Task | Implementation | Evaluation |
+|---|---|---|
+| Choose a tool | [Terminal entry point](main.py) | [Routing questions](eval/evaluate_agent_unseen.py) |
+| Answer a question from documents | [Retrieval](src/retriever.py) | [Manual review](eval/results/rag_unseen_final_review.json) |
+| Check a wheat photograph | [Vision tool](src/vision_tool.py) | [Test script](eval/evaluate_vision_final.py) |
+| Calculate farm inputs | [Calculator](src/calculator_tool.py) | [Integration test](eval/test_calculator_integration.py) |
 
 ## Installation
 
@@ -295,12 +255,7 @@ After preparing the required local files, start the web application:
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Streamlit displays the addresses in the terminal. In the current development setup, they are:
-
-**Local URL:** http://localhost:8501  
-**Network URL:** http://192.168.18.57:8501
-
-The local URL works on the computer running Streamlit. The network URL may work on another device connected to the same network, if the network and firewall allow it. These are **not public hosted links**. The app must be running, and the network address may change.
+Open the local address printed by Streamlit, usually `http://localhost:8501`, while the application is running.
 
 The interface has an **AI Assistant** section for text questions and a **Wheat Image Analysis** section for uploading photographs.
 
@@ -342,9 +297,7 @@ The project should not be used as a substitute for professional agricultural adv
 
 ## Next Steps
 
-I plan to test installation on another computer, add more agricultural documents, improve source checking, and evaluate the image classifier on new field photographs.
-
-I also plan to record a short demonstration of the Streamlit application.
+I want to test the classifier on new farm photographs, including blurred leaves and unrelated images. The question is how often the system could avoid a wrong prediction by asking for a clearer photo, and how often it would ask unnecessarily.
 
 ## Author
 
